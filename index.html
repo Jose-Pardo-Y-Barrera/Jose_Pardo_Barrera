@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Colegio José Pardo y Barrera | Gestor Excel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script defer src="ap.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --verde:#0f3d2e;
+  --verde-claro:#1f6f54;
+  --gris:#f4f6f8;
+  --blanco:#ffffff;
+  --texto:#1f2937;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Poppins', sans-serif;
+}
+
+/* ===== FONDO ===== */
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:url("pardo.jpg") center/cover fixed no-repeat;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(15,61,46,.45);
+  z-index:-1;
+}
+
+/* ===== TARJETA ===== */
+.card{
+  background:var(--blanco);
+  width:100%;
+  max-width:980px;
+  border-radius:18px;
+  box-shadow:0 15px 40px rgba(0,0,0,.15);
+  padding:28px;
+}
+
+/* ===== HEADER ===== */
+.header{
+  display:flex;
+  gap:16px;
+  align-items:center;
+  border-bottom:4px solid var(--verde);
+  padding-bottom:14px;
+}
+
+.logo{
+  width:64px;
+  height:64px;
+  background:linear-gradient(135deg,var(--verde),var(--verde-claro));
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:20px;
+  border-radius:14px;
+}
+
+.header h2{margin:0;color:var(--verde)}
+.header small{color:#6b7280}
+
+/* ===== SECCIONES ===== */
+.section{margin-top:22px}
+h3{margin-bottom:12px;color:var(--texto)}
+
+/* ===== INPUTS ===== */
+input[type="text"],
+input[type="password"]{
+  width:100%;
+  height:46px;
+  padding:0 14px;
+  border-radius:10px;
+  border:1px solid #d1d5db;
+  font-size:14px;
+}
+
+input[type="file"]{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #d1d5db;
+  background:#f9fafb;
+  cursor:pointer;
+}
+
+input:focus{
+  outline:none;
+  border-color:var(--verde);
+  box-shadow:0 0 0 2px rgba(15,61,46,.15);
+}
+
+/* ===== BOTONES ===== */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:none;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+/* Botón principal */
+.btn-principal{
+  width:100%;
+  height:48px;
+  background:linear-gradient(135deg,var(--verde),var(--verde-claro));
+  color:white;
+}
+
+/* Botón secundario */
+.btn-secundario{
+  width:60%;
+  height:42px;
+  background:#6b7280;
+  color:white;
+  margin:0 auto;
+  display:block;
+}
+
+/* Botón pequeño */
+.btn-mini{
+  padding:6px 14px;
+  font-size:13px;
+  background:none;
+  color:var(--verde);
+}
+
+.btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(0,0,0,.15);
+}
+
+.btn-mini:hover{
+  box-shadow:none;
+  text-decoration:underline;
+}
+
+.hidden{display:none}
+
+/* ===== TOPBAR ===== */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#f0fdf9;
+  padding:12px 16px;
+  border-radius:12px;
+}
+
+/* ===== LISTA ===== */
+.file-list{
+  border:2px dashed #cbd5e1;
+  padding:14px;
+  border-radius:12px;
+  max-height:220px;
+  overflow:auto;
+  background:#f9fafb;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <div class="logo">JPB</div>
+    <div>
+      <h2>Colegio José Pardo y Barrera</h2>
+      <small>Gestor institucional de Excel</small>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginScreen" class="section">
+    <h3>Iniciar sesión</h3>
+    <input type="text" id="txtUser" placeholder="Usuario">
+    <br><br>
+    <input type="password" id="txtPass" placeholder="Contraseña">
+    <br><br>
+    <button id="btnLogin" class="btn btn-principal">Ingresar</button>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+
+    <div class="topbar">
+      <b id="welcome"></b>
+      <button id="btnLogout" class="btn btn-mini">Cerrar sesión</button>
+    </div>
+
+    <div class="section">
+      <h3>Unir hojas Excel</h3>
+
+      <input type="file" id="inputFiles" multiple accept=".xls,.xlsx">
+      <br><br>
+
+      <button id="btnLeer" class="btn btn-principal">Leer hojas</button>
+      <br><br>
+
+      <button id="btnLimpiar" class="btn btn-secundario">
+        Limpiar archivos
+      </button>
+
+      <label style="display:flex;gap:8px;align-items:center;margin:14px 0">
+        <input type="checkbox" id="chkAll" checked>
+        <b>Seleccionar / Deseleccionar todas</b>
+      </label>
+
+      <div id="listaHojas" class="file-list hidden"></div>
+
+      <br>
+      <button id="btnUnir" class="btn btn-principal">
+        Generar Excel final
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>
